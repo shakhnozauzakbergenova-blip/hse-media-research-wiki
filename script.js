@@ -1,17 +1,14 @@
+// FALLBACK VERSION - Works without server (localStorage only)
+// This is a temporary solution until you set up XAMPP
+// Replace script.js with this file if you want to test basic functionality
+
 // Global state management
 let currentUser = null;
-let articles = {};
-let forumMessages = [];
+let articles = JSON.parse(localStorage.getItem('wikiArticles')) || {};
+let forumMessages = JSON.parse(localStorage.getItem('forumMessages')) || [];
 let currentSection = null;
 let currentParentSection = null;
 let editingArticleId = null;
-
-// API base URL - adjust this if your server is on a different URL
-const API_BASE = window.location.origin + window.location.pathname.replace('/index.html', '') + '/api';
-
-// Real-time sync intervals
-let forumSyncInterval = null;
-let articlesSyncInterval = null;
 
 // Initialize the application
 document.addEventListener('DOMContentLoaded', function() {
@@ -29,12 +26,16 @@ function initializeApp() {
         updateAuthUI();
     }
     
-    // Load data from server
-    loadAllArticles();
-    loadForumMessages();
+    // Initialize sections
+    if (!articles.professors) articles.professors = [];
+    if (!articles.courses) articles.courses = [];
+    if (!articles.blog) articles.blog = [];
+    if (!articles.reviews) articles.reviews = [];
     
-    // Start real-time sync
-    startRealTimeSync();
+    renderAllSections();
+    
+    // Show warning about fallback mode
+    showNotification('⚠️ FALLBACK MODE: Using localStorage. Install XAMPP for real-time collaboration!');
 }
 
 // Setup event listeners
@@ -89,87 +90,55 @@ function setupEventListeners() {
     });
 }
 
-// Authentication functions
-async function handleLogin(e) {
+// Authentication functions (localStorage version)
+function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('login-email').value;
     const password = document.getElementById('login-password').value;
     
-    try {
-        const response = await fetch(`${API_BASE}/auth.php`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'login',
-                email: email,
-                password: password
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            currentUser = data.user;
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            updateAuthUI();
-            hideModal('login-modal');
-            showNotification('Welcome back, ' + currentUser.name + '!');
-            
-            // Reload data after login
-            loadAllArticles();
-            loadForumMessages();
-        } else {
-            alert(data.error || 'Login failed');
-        }
-    } catch (error) {
-        console.error('Login error:', error);
-        alert('Connection error. Please check if the server is running.');
+    // Validate HSE email format
+    if (!email.endsWith('@edu.hse.ru')) {
+        alert('Please use a valid HSE email address (xxx@edu.hse.ru)');
+        return;
+    }
+    
+    // Simple authentication simulation
+    const users = JSON.parse(localStorage.getItem('registeredUsers')) || {};
+    if (users[email] && users[email].password === password) {
+        currentUser = users[email];
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        updateAuthUI();
+        hideModal('login-modal');
+        showNotification('Welcome back, ' + currentUser.name + '! (Fallback mode - data not synced)');
+    } else {
+        alert('Invalid email or password');
     }
 }
 
-async function handleRegister(e) {
+function handleRegister(e) {
     e.preventDefault();
     const name = document.getElementById('register-name').value;
     const email = document.getElementById('register-email').value;
     const password = document.getElementById('register-password').value;
     const role = document.getElementById('register-role').value;
     
-    try {
-        const response = await fetch(`${API_BASE}/auth.php`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                action: 'register',
-                name: name,
-                email: email,
-                password: password,
-                role: role
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            currentUser = data.user;
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            updateAuthUI();
-            hideModal('register-modal');
-            showNotification('Registration successful! Welcome, ' + name + '!');
-            
-            // Load data after registration
-            loadAllArticles();
-            loadForumMessages();
-        } else {
-            alert(data.error || 'Registration failed');
-        }
-    } catch (error) {
-        console.error('Registration error:', error);
-        alert('Connection error. Please check if the server is running.');
+    // Validate HSE email format
+    if (!email.endsWith('@edu.hse.ru')) {
+        alert('Please use a valid HSE email address (xxx@edu.hse.ru)');
+        return;
     }
+    
+    // Store user data
+    const users = JSON.parse(localStorage.getItem('registeredUsers')) || {};
+    users[email] = { name, email, password, role };
+    localStorage.setItem('registeredUsers', JSON.stringify(users));
+    
+    // Auto-login after registration
+    currentUser = users[email];
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    updateAuthUI();
+    hideModal('register-modal');
+    showNotification('Registration successful! Welcome, ' + name + '! (Fallback mode)');
 }
 
 function logout() {
@@ -204,7 +173,7 @@ function updateAuthUI() {
     }
 }
 
-// Article management functions
+// Article management functions (localStorage version)
 function openEditor(section, articleId = null, parentId = null) {
     if (!currentUser) {
         alert('Please log in to create or edit articles');
@@ -244,7 +213,7 @@ function openEditor(section, articleId = null, parentId = null) {
     showModal('editor-modal');
 }
 
-async function handleArticleSubmit(e) {
+function handleArticleSubmit(e) {
     e.preventDefault();
     const title = document.getElementById('article-title').value;
     const content = document.getElementById('article-content').value;
@@ -254,96 +223,48 @@ async function handleArticleSubmit(e) {
         return;
     }
     
-    if (!currentUser) {
-        alert('Please log in to create articles');
-        return;
-    }
-    
     const articleData = {
         id: editingArticleId || generateId(),
         title: title.trim(),
         content: content.trim(),
-        author_name: currentUser.name,
-        author_email: currentUser.email,
-        section: currentSection,
-        parent_id: currentParentSection
-    };
-    
-    try {
-        let response;
-        if (editingArticleId) {
-            // Update existing article
-            response = await fetch(`${API_BASE}/articles.php`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(articleData)
-            });
-        } else {
-            // Create new article
-            response = await fetch(`${API_BASE}/articles.php`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(articleData)
-            });
-        }
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            hideModal('editor-modal');
-            showNotification(data.message || 'Article saved successfully!');
-            
-            // Reset form
-            document.getElementById('article-form').reset();
-            editingArticleId = null;
-            currentParentSection = null;
-            
-            // Reload articles
-            loadAllArticles();
-        } else {
-            alert(data.error || 'Failed to save article');
-        }
-    } catch (error) {
-        console.error('Article save error:', error);
-        alert('Connection error. Please check if the server is running.');
-    }
-}
-
-function handleCourseSubsection(e) {
-    e.preventDefault();
-    if (!currentUser) {
-        alert('Please log in to create course sections');
-        return;
-    }
-    
-    const title = document.getElementById('subsection-title').value;
-    if (!title.trim()) {
-        alert('Please enter a subsection title');
-        return;
-    }
-    
-    const subsectionData = {
-        id: generateId(),
-        title: title.trim(),
         author: currentUser.name,
+        authorEmail: currentUser.email,
         date: new Date().toISOString(),
-        section: 'courses',
-        subSections: []
+        section: currentSection,
+        parentId: currentParentSection
     };
     
-    if (!articles.courses) articles.courses = [];
-    articles.courses.push(subsectionData);
+    if (editingArticleId) {
+        // Update existing article
+        updateArticle(articleData);
+    } else {
+        // Create new article
+        if (currentParentSection) {
+            // This is a sub-subsection for courses
+            if (!articles[currentSection]) articles[currentSection] = [];
+            const parentIndex = articles[currentSection].findIndex(item => item.id === currentParentSection);
+            if (parentIndex !== -1) {
+                if (!articles[currentSection][parentIndex].subSections) {
+                    articles[currentSection][parentIndex].subSections = [];
+                }
+                articles[currentSection][parentIndex].subSections.push(articleData);
+            }
+        } else {
+            // Regular article
+            if (!articles[currentSection]) articles[currentSection] = [];
+            articles[currentSection].push(articleData);
+        }
+    }
     
     saveData();
-    renderSection('courses');
-    hideModal('course-subsection-modal');
-    showNotification('Course section created successfully!');
+    renderSection(currentSection);
+    hideModal('editor-modal');
+    showNotification('Article saved locally! (Install XAMPP for real-time sync)');
     
-    document.getElementById('course-subsection-form').reset();
+    // Reset form
+    document.getElementById('article-form').reset();
+    editingArticleId = null;
+    currentParentSection = null;
 }
 
 // AI Chat functionality
@@ -397,49 +318,37 @@ function generateAIResponse(userMessage) {
     return responses.default;
 }
 
-// Forum functionality
+// Forum functionality (localStorage version)
 function openForum() {
     showModal('forum-modal');
-    loadForumMessages();
+    renderForumMessages();
 }
 
-async function handleForumMessage() {
+function handleForumMessage() {
     const input = document.getElementById('forum-input');
     const message = input.value.trim();
     
     if (!message) return;
     
-    try {
-        const response = await fetch(`${API_BASE}/forum.php`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                content: message,
-                author_name: currentUser ? currentUser.name : 'Guest',
-                author_email: currentUser ? currentUser.email : null
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            input.value = '';
-            // Refresh messages to show the new one
-            loadForumMessages();
-        } else {
-            alert(data.error || 'Failed to post message');
-        }
-    } catch (error) {
-        console.error('Forum message error:', error);
-        alert('Connection error. Please check if the server is running.');
-    }
+    const messageData = {
+        id: generateId(),
+        content: message,
+        author: currentUser ? currentUser.name : 'Guest',
+        authorEmail: currentUser ? currentUser.email : null,
+        timestamp: new Date().toISOString()
+    };
+    
+    forumMessages.push(messageData);
+    localStorage.setItem('forumMessages', JSON.stringify(forumMessages));
+    
+    input.value = '';
+    renderForumMessages();
+    showNotification('Message posted locally! (Install XAMPP for real-time sync)');
 }
 
 function renderForumMessages() {
     const container = document.getElementById('forum-messages');
-    container.innerHTML = '<div class="system-message">Welcome to the Contemporary Media Research Forum! Start a conversation.</div>';
+    container.innerHTML = '<div class="system-message">⚠️ FALLBACK MODE: Messages are stored locally only. Install XAMPP for real-time collaboration!</div>';
     
     forumMessages.forEach(msg => {
         const messageDiv = document.createElement('div');
@@ -447,10 +356,10 @@ function renderForumMessages() {
         
         messageDiv.innerHTML = `
             <div class="forum-message-header">
-                <span class="forum-message-author">${msg.author_name}</span>
+                <span class="forum-message-author">${msg.author}</span>
                 <span class="forum-message-time">${formatDate(msg.timestamp)}</span>
             </div>
-            <div class="forum-message-content">${escapeHtml(msg.content)}</div>
+            <div class="forum-message-content">${msg.content}</div>
         `;
         
         container.appendChild(messageDiv);
@@ -487,8 +396,8 @@ function createArticleElement(article, sectionName) {
     div.onclick = () => viewArticle(article.id);
     
     let content = `
-        <div class="subsection-title">${escapeHtml(article.title)}</div>
-        <div class="subsection-meta">By ${escapeHtml(article.author_name)} • ${formatDate(article.date)}</div>
+        <div class="subsection-title">${article.title}</div>
+        <div class="subsection-meta">By ${article.author} • ${formatDate(article.date)}</div>
     `;
     
     // For courses, add sub-subsections
@@ -497,8 +406,8 @@ function createArticleElement(article, sectionName) {
         article.subSections.forEach(subSection => {
             content += `
                 <div class="sub-subsection-item" onclick="event.stopPropagation(); viewArticle('${subSection.id}')">
-                    <div class="subsection-title">${escapeHtml(subSection.title)}</div>
-                    <div class="subsection-meta">Main topics • By ${escapeHtml(subSection.author_name)}</div>
+                    <div class="subsection-title">${subSection.title}</div>
+                    <div class="subsection-meta">Main topics • By ${subSection.author}</div>
                 </div>
             `;
         });
@@ -514,30 +423,71 @@ function createArticleElement(article, sectionName) {
     return div;
 }
 
-function viewArticle(articleId) {
-    const article = findArticleById(articleId);
-    if (!article) return;
-    
-    document.getElementById('view-article-title').textContent = article.title;
-    document.getElementById('view-article-author').textContent = `By ${article.author_name}`;
-    document.getElementById('view-article-date').textContent = formatDate(article.date);
-    document.getElementById('view-article-content').innerHTML = formatArticleContent(article.content);
-    
-    const editBtn = document.getElementById('edit-article-btn');
-    if (currentUser && (currentUser.email === article.author_email || currentUser.role === 'staff')) {
-        editBtn.classList.remove('hidden');
-        editBtn.onclick = () => {
-            hideModal('article-view-modal');
-            openEditor(article.section, article.id, article.parent_id);
-        };
-    } else {
-        editBtn.classList.add('hidden');
-    }
-    
-    showModal('article-view-modal');
+// Utility functions
+function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
-// Utility functions
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+function showModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+}
+
+function hideModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function showNotification(message) {
+    // Enhanced notification for fallback mode
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--accent2-pink);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        z-index: 3000;
+        max-width: 300px;
+        animation: slideIn 0.3s ease;
+    `;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
+}
+
+function saveData() {
+    localStorage.setItem('wikiArticles', JSON.stringify(articles));
+}
+
+function loadStoredData() {
+    const storedArticles = localStorage.getItem('wikiArticles');
+    if (storedArticles) {
+        articles = JSON.parse(storedArticles);
+    }
+    
+    const storedMessages = localStorage.getItem('forumMessages');
+    if (storedMessages) {
+        forumMessages = JSON.parse(storedMessages);
+    }
+}
+
+// Include other utility functions from original script...
 function findArticleById(id) {
     for (const section of Object.values(articles)) {
         for (const article of section) {
@@ -550,6 +500,74 @@ function findArticleById(id) {
         }
     }
     return null;
+}
+
+function viewArticle(articleId) {
+    const article = findArticleById(articleId);
+    if (!article) return;
+    
+    document.getElementById('view-article-title').textContent = article.title;
+    document.getElementById('view-article-author').textContent = `By ${article.author}`;
+    document.getElementById('view-article-date').textContent = formatDate(article.date);
+    document.getElementById('view-article-content').innerHTML = formatArticleContent(article.content);
+    
+    const editBtn = document.getElementById('edit-article-btn');
+    if (currentUser && (currentUser.email === article.authorEmail || currentUser.role === 'staff')) {
+        editBtn.classList.remove('hidden');
+        editBtn.onclick = () => {
+            hideModal('article-view-modal');
+            openEditor(article.section, article.id, article.parentId);
+        };
+    } else {
+        editBtn.classList.add('hidden');
+    }
+    
+    showModal('article-view-modal');
+}
+
+function formatArticleContent(content) {
+    // Simple formatting for article content
+    return content
+        .replace(/\n\n/g, '</p><p>')
+        .replace(/\n/g, '<br>')
+        .replace(/^/, '<p>')
+        .replace(/$/, '</p>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+}
+
+// Additional required functions...
+function handleCourseSubsection(e) {
+    e.preventDefault();
+    if (!currentUser) {
+        alert('Please log in to create course sections');
+        return;
+    }
+    
+    const title = document.getElementById('subsection-title').value;
+    if (!title.trim()) {
+        alert('Please enter a subsection title');
+        return;
+    }
+    
+    const subsectionData = {
+        id: generateId(),
+        title: title.trim(),
+        author: currentUser.name,
+        date: new Date().toISOString(),
+        section: 'courses',
+        subSections: []
+    };
+    
+    if (!articles.courses) articles.courses = [];
+    articles.courses.push(subsectionData);
+    
+    saveData();
+    renderSection('courses');
+    hideModal('course-subsection-modal');
+    showNotification('Course section created locally!');
+    
+    document.getElementById('course-subsection-form').reset();
 }
 
 function updateArticle(updatedArticle) {
@@ -572,143 +590,7 @@ function updateArticle(updatedArticle) {
     }
 }
 
-function generateId() {
-    return Date.now().toString(36) + Math.random().toString(36).substr(2);
-}
-
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-}
-
-function formatArticleContent(content) {
-    // Simple formatting for article content
-    return content
-        .replace(/\n\n/g, '</p><p>')
-        .replace(/\n/g, '<br>')
-        .replace(/^/, '<p>')
-        .replace(/$/, '</p>')
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>');
-}
-
-function showModal(modalId) {
-    document.getElementById(modalId).style.display = 'block';
-}
-
-function hideModal(modalId) {
-    document.getElementById(modalId).style.display = 'none';
-}
-
-function showNotification(message) {
-    // Simple notification system
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: var(--accent3-turquoise);
-        color: white;
-        padding: 15px 20px;
-        border-radius: 8px;
-        z-index: 3000;
-        animation: slideIn 0.3s ease;
-    `;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.remove();
-    }, 3000);
-}
-
-// Server data loading functions
-async function loadAllArticles() {
-    try {
-        const response = await fetch(`${API_BASE}/articles.php`);
-        const data = await response.json();
-        
-        if (data.success) {
-            articles = data.articles;
-            renderAllSections();
-        } else {
-            console.error('Failed to load articles:', data.error);
-        }
-    } catch (error) {
-        console.error('Error loading articles:', error);
-    }
-}
-
-async function loadForumMessages() {
-    try {
-        const response = await fetch(`${API_BASE}/forum.php`);
-        const data = await response.json();
-        
-        if (data.success) {
-            forumMessages = data.messages;
-            if (document.getElementById('forum-modal').style.display === 'block') {
-                renderForumMessages();
-            }
-        } else {
-            console.error('Failed to load forum messages:', data.error);
-        }
-    } catch (error) {
-        console.error('Error loading forum messages:', error);
-    }
-}
-
-// Real-time synchronization
-function startRealTimeSync() {
-    // Sync forum messages every 3 seconds
-    forumSyncInterval = setInterval(() => {
-        if (document.getElementById('forum-modal').style.display === 'block') {
-            loadForumMessages();
-        }
-    }, 3000);
-    
-    // Sync articles every 10 seconds
-    articlesSyncInterval = setInterval(() => {
-        loadAllArticles();
-    }, 10000);
-}
-
-function stopRealTimeSync() {
-    if (forumSyncInterval) {
-        clearInterval(forumSyncInterval);
-        forumSyncInterval = null;
-    }
-    if (articlesSyncInterval) {
-        clearInterval(articlesSyncInterval);
-        articlesSyncInterval = null;
-    }
-}
-
-// Utility function for escaping HTML
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-// Legacy functions - kept for compatibility but updated to use server
-function saveData() {
-    // No longer needed - data is saved to server
-    console.log('Data saved to server');
-}
-
-function loadStoredData() {
-    // No longer needed - data is loaded from server
-    console.log('Data loaded from server');
-}
-
-// Text formatting functions for editor
+// Text formatting functions
 function formatText(command) {
     const textarea = document.getElementById('article-content');
     const start = textarea.selectionStart;
@@ -758,17 +640,3 @@ function closeEditor() {
     editingArticleId = null;
     currentParentSection = null;
 }
-
-// Course subsection handling
-document.addEventListener('DOMContentLoaded', function() {
-    // Add course subsection button handler
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('add-section-btn') && e.target.getAttribute('data-section') === 'courses') {
-            if (!currentUser) {
-                alert('Please log in to create course sections');
-                return;
-            }
-            showModal('course-subsection-modal');
-        }
-    });
-});
