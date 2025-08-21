@@ -1,0 +1,17 @@
+{
+    "name": "hse/contemporary-media-research-wiki",
+    "description": "HSE Contemporary Media Research Program Wiki - Collaborative platform for students and faculty",
+    "version": "1.0.0",
+    "type": "project",
+    "require": {
+        "php": "^7.4 || ^8.0"
+    },
+    "authors": [
+        {
+            "name": "HSE Contemporary Media Research",
+            "email": "media@edu.hse.ru"
+        }
+    ],
+    "keywords": ["wiki", "education", "media-research", "hse", "collaboration"],
+    "license": "MIT"
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Error Help - HSE Wiki</title>
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: #FFFFFF;
+            color: #073B4C;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #FFD166, #06D6A0);
+            border-radius: 15px;
+            color: #073B4C;
+        }
+        .error-box {
+            background: #EF476F;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .solution-box {
+            background: #06D6A0;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .warning-box {
+            background: #FFD166;
+            color: #073B4C;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #073B4C;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin: 10px 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #0a4a5c;
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background: #FFD166;
+            color: #073B4C;
+        }
+        .btn-primary:hover {
+            background: #f5c642;
+        }
+        .steps {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #FFD166;
+        }
+        .code {
+            background: #073B4C;
+            color: #FFD166;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .option {
+            border: 2px solid #073B4C;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .option h3 {
+            color: #EF476F;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚨 Connection Error Fix</h1>
+        <p>HSE Contemporary Media Research Wiki</p>
+    </div>
+
+    <div class="error-box">
+        <h2>❌ The Problem</h2>
+        <p><strong>"Connection error. Please check if the server is running"</strong></p>
+        <p>This error occurs because PHP is not installed/running on your system. The wiki now requires a web server with PHP and MySQL for real-time collaboration between users.</p>
+    </div>
+
+    <div class="warning-box">
+        <h3>📊 What Changed?</h3>
+        <ul>
+            <li><strong>Before:</strong> Wiki used browser localStorage (single device only)</li>
+            <li><strong>Now:</strong> Wiki uses MySQL database (real-time collaboration)</li>
+            <li><strong>Requires:</strong> Web server with PHP + MySQL support</li>
+        </ul>
+    </div>
+
+    <h2>🛠️ Choose Your Solution:</h2>
+
+    <div class="option">
+        <h3>Option 1: Install XAMPP (Recommended - Easy Setup)</h3>
+        <div class="solution-box">
+            <p><strong>✅ Best for beginners</strong> - Complete package with everything you need!</p>
+        </div>
+        
+        <div class="steps">
+            <h4>Quick Steps:</h4>
+            <ol>
+                <li><strong>Download XAMPP:</strong> <a href="https://www.apachefriends.org/download.html" target="_blank">https://www.apachefriends.org/download.html</a></li>
+                <li><strong>Install and start</strong> Apache + MySQL services</li>
+                <li><strong>Move wiki files</strong> to <code>/Applications/XAMPP/htdocs/hse-wiki/</code></li>
+                <li><strong>Setup database</strong> via phpMyAdmin (import database.sql)</li>
+                <li><strong>Access:</strong> http://localhost/hse-wiki/</li>
+            </ol>
+        </div>
+        
+        <a href="QUICK_SETUP.md" class="btn btn-primary">📖 Detailed XAMPP Guide</a>
+    </div>
+
+    <div class="option">
+        <h3>Option 2: Use Fallback Mode (Temporary Solution)</h3>
+        <div class="warning-box">
+            <p><strong>⚠️ Limited functionality</strong> - No real-time collaboration, localStorage only</p>
+        </div>
+        
+        <div class="steps">
+            <h4>Quick Fix:</h4>
+            <ol>
+                <li>Backup your current <code>script.js</code> file</li>
+                <li>Replace <code>script.js</code> with <code>script_fallback.js</code></li>
+                <li>Refresh the website</li>
+                <li>Basic functionality will work (single device only)</li>
+            </ol>
+        </div>
+        
+        <div class="code">
+            # In Terminal/Command Prompt:
+            cd /Users/admin/HSE_Media_Wiki
+            cp script.js script_original.js
+            cp script_fallback.js script.js
+        </div>
+        
+        <button class="btn" onclick="useFallback()">🔄 Use Fallback Mode</button>
+    </div>
+
+    <div class="option">
+        <h3>Option 3: Install PHP + MySQL Separately</h3>
+        <div class="warning-box">
+            <p><strong>🔧 For advanced users</strong> - Requires command line knowledge</p>
+        </div>
+        
+        <div class="steps">
+            <h4>Mac Installation (via Homebrew):</h4>
+            <div class="code">
+# Install Homebrew
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Install PHP and MySQL
+brew install php mysql
+
+# Start MySQL
+brew services start mysql
+
+# Setup database
+mysql -u root -p
+CREATE DATABASE hse_wiki;
+exit
+
+# Navigate to wiki folder
+cd /Users/admin/HSE_Media_Wiki
+
+# Start PHP server
+php -S localhost:8000
+            </div>
+        </div>
+        
+        <a href="INSTALLATION.md" class="btn">📚 Full Installation Guide</a>
+    </div>
+
+    <div class="solution-box">
+        <h3>🎯 After Setup - You'll Get:</h3>
+        <ul>
+            <li>✅ <strong>Real-time forum messaging</strong> across all devices</li>
+            <li>✅ <strong>Collaborative article editing</strong></li>
+            <li>✅ <strong>True multi-user experience</strong></li>
+            <li>✅ <strong>Data persistence</strong> across devices and sessions</li>
+            <li>✅ <strong>Professional wiki platform</strong></li>
+        </ul>
+    </div>
+
+    <div class="steps">
+        <h3>🔍 Need More Help?</h3>
+        <ul>
+            <li><strong>XAMPP not starting?</strong> Check for port conflicts (usually port 80 or 3306)</li>
+            <li><strong>Database errors?</strong> Ensure MySQL is running before importing schema</li>
+            <li><strong>Still having issues?</strong> Check browser console (F12) for specific errors</li>
+            <li><strong>Want to test?</strong> Visit <code>setup.php</code> after installing to verify everything</li>
+        </ul>
+    </div>
+
+    <script>
+        function useFallback() {
+            alert('To use fallback mode:\n\n1. Backup your script.js\n2. Replace it with script_fallback.js\n3. Refresh the page\n\nNote: This will only work on single device - no real-time sync!');
+        }
+    </script>
+</body>
+</html>

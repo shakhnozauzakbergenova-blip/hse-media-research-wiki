@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSE Contemporary Media Research - Wiki</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>HSE Contemporary Media Research</h1>
+                    <p>Educational Program Wiki</p>
+                </div>
+                <div class="auth-section">
+                    <div id="auth-buttons" class="auth-buttons">
+                        <button id="login-btn" class="btn btn-primary">Login</button>
+                        <button id="register-btn" class="btn btn-secondary">Register</button>
+                    </div>
+                    <div id="user-menu" class="user-menu hidden">
+                        <span id="user-name"></span>
+                        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <div class="content-wrapper">
+                <!-- Left Side - AI Section -->
+                <div class="ai-section">
+                    <div class="ai-container">
+                        <h2>What would you like to know?</h2>
+                        <p>Use our AI assistant to find answers to your questions about the HSE English-language program 'Contemporary Media Research.' Our AI is trained on program data and will answer any of your questions 24/7.</p>
+                        
+                        <div class="ai-chat">
+                            <div id="chat-messages" class="chat-messages">
+                                <div class="bot-message">
+                                    <div class="message-content">
+                                        Hello! I'm your AI assistant for the Contemporary Media Research program. Ask me anything about our professors, courses, or program details!
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input-container">
+                                <input type="text" id="chat-input" placeholder="Ask your question here..." class="chat-input">
+                                <button id="send-btn" class="send-btn">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Navigation Sections -->
+                <div class="sidebar">
+                    <nav class="main-nav">
+                        <div class="nav-section" id="professors-nav">
+                            <h3>Professors</h3>
+                            <div class="nav-content">
+                                <p>Professors of our program</p>
+                                <button class="btn btn-accent2 add-section-btn" data-section="professors">
+                                    + Add Professor Article
+                                </button>
+                                <div id="professors-list" class="subsections-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="nav-section" id="courses-nav">
+                            <h3>Courses</h3>
+                            <div class="nav-content">
+                                <p>Courses of our program</p>
+                                <button class="btn btn-accent2 add-section-btn" data-section="courses">
+                                    + Add Course Section
+                                </button>
+                                <div id="courses-list" class="subsections-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="nav-section" id="blog-nav">
+                            <h3>Blog</h3>
+                            <div class="nav-content">
+                                <p>Here you can cover the latest news of our program.</p>
+                                <button class="btn btn-accent2 add-section-btn" data-section="blog">
+                                    + Add News Article
+                                </button>
+                                <div id="blog-list" class="subsections-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="nav-section" id="reviews-nav">
+                            <h3>Reviews</h3>
+                            <div class="nav-content">
+                                <p>Here you can leave your feedback, suggestions, or simply express your love for a course or a professor.</p>
+                                <button class="btn btn-accent2 add-section-btn" data-section="reviews">
+                                    + Add Review
+                                </button>
+                                <div id="reviews-list" class="subsections-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="nav-section" id="forum-nav">
+                            <h3>Forum</h3>
+                            <div class="nav-content">
+                                <button class="btn btn-accent3" onclick="openForum()">
+                                    Enter Forum
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">HSE Email:</label>
+                    <input type="email" id="login-email" name="email" placeholder="xxx@edu.hse.ru" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Register</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-name">Full Name:</label>
+                    <input type="text" id="register-name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">HSE Email:</label>
+                    <input type="email" id="register-email" name="email" placeholder="xxx@edu.hse.ru" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password:</label>
+                    <input type="password" id="register-password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-role">Role:</label>
+                    <select id="register-role" name="role" required>
+                        <option value="">Select Role</option>
+                        <option value="student">Student</option>
+                        <option value="staff">Staff</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Article Editor Modal -->
+    <div id="editor-modal" class="modal">
+        <div class="modal-content editor-modal-content">
+            <span class="close">&times;</span>
+            <h2 id="editor-title">Edit Article</h2>
+            <form id="article-form">
+                <div class="form-group">
+                    <label for="article-title">Title:</label>
+                    <input type="text" id="article-title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="article-content">Content:</label>
+                    <div class="editor-toolbar">
+                        <button type="button" onclick="formatText('bold')"><b>B</b></button>
+                        <button type="button" onclick="formatText('italic')"><i>I</i></button>
+                        <button type="button" onclick="formatText('underline')"><u>U</u></button>
+                        <button type="button" onclick="insertLink()">Link</button>
+                        <button type="button" onclick="insertList()">List</button>
+                    </div>
+                    <textarea id="article-content" name="content" rows="15" placeholder="Write your article content here..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Article</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditor()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Course Subsection Modal -->
+    <div id="course-subsection-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add Course Subsection</h2>
+            <form id="course-subsection-form">
+                <div class="form-group">
+                    <label for="subsection-title">Subsection Title:</label>
+                    <input type="text" id="subsection-title" name="title" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Subsection</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forum Modal -->
+    <div id="forum-modal" class="modal">
+        <div class="modal-content forum-modal-content">
+            <span class="close">&times;</span>
+            <h2>Forum - Real-time Discussion</h2>
+            <div class="forum-container">
+                <div id="forum-messages" class="forum-messages">
+                    <div class="system-message">Welcome to the Contemporary Media Research Forum! Start a conversation.</div>
+                </div>
+                <div class="forum-input-container">
+                    <input type="text" id="forum-input" placeholder="Type your message..." class="forum-input">
+                    <button id="forum-send-btn" class="send-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Article View Modal -->
+    <div id="article-view-modal" class="modal">
+        <div class="modal-content article-view-modal-content">
+            <span class="close">&times;</span>
+            <div class="article-header">
+                <h2 id="view-article-title"></h2>
+                <div class="article-meta">
+                    <span id="view-article-author"></span>
+                    <span id="view-article-date"></span>
+                    <button id="edit-article-btn" class="btn btn-accent3 hidden">Edit</button>
+                </div>
+            </div>
+            <div id="view-article-content" class="article-content"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

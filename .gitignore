@@ -1,0 +1,45 @@
+# Local development files
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup
+
+# Local XAMPP test files
+test_*.php
+
+# Node modules (if using any Node.js tools)
+node_modules/
+
+# Composer vendor (will be installed by Heroku)
+vendor/
