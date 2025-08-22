@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HSE Contemporary Media Research - Wiki</title>
     <link rel="stylesheet" href="styles.css">
+    <script defer src="config/publicConfig.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -111,6 +112,15 @@
                                 <button class="btn btn-accent3" onclick="openForum()">
                                     Enter Forum
                                 </button>
+                                <div id="global-forum" style="margin-top:12px;">
+                                    <div id="cusdis_thread"
+                                         data-host="https://cusdis.com"
+                                         data-app-id=""
+                                         data-page-id="global-forum"
+                                         data-page-url="/"
+                                         data-page-title="HSE Media Research - Global Forum">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </nav>
@@ -244,9 +254,19 @@
                 </div>
             </div>
             <div id="view-article-content" class="article-content"></div>
+            <div id="article-forum" style="margin-top:16px;">
+                <div id="cusdis_thread_article"
+                     data-host="https://cusdis.com"
+                     data-app-id=""
+                     data-page-id=""
+                     data-page-url=""
+                     data-page-title="">
+                </div>
+            </div>
         </div>
     </div>
 
+    <script async defer src="https://cusdis.com/js/cusdis.es.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

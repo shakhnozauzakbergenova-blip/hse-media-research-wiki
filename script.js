@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeApp();
     setupEventListeners();
     loadStoredData();
+    initializeCusdis();
 });
 
 // Initialize application
@@ -510,6 +511,8 @@ function viewArticle(articleId) {
     document.getElementById('view-article-author').textContent = `By ${article.author}`;
     document.getElementById('view-article-date').textContent = formatDate(article.date);
     document.getElementById('view-article-content').innerHTML = formatArticleContent(article.content);
+    // Wire per-article Cusdis thread
+    mountCusdisForArticle(article);
     
     const editBtn = document.getElementById('edit-article-btn');
     if (currentUser && (currentUser.email === article.authorEmail || currentUser.role === 'staff')) {
@@ -639,4 +642,42 @@ function closeEditor() {
     document.getElementById('article-form').reset();
     editingArticleId = null;
     currentParentSection = null;
+}
+
+// =================
+// Cusdis integration
+// =================
+function initializeCusdis() {
+    const appId = (window.PUBLIC_CONFIG && window.PUBLIC_CONFIG.CUSDIS_APP_ID) || '';
+    const globalThread = document.getElementById('cusdis_thread');
+    if (globalThread) {
+        if (appId) globalThread.setAttribute('data-app-id', appId);
+        refreshCusdis(globalThread);
+    }
+}
+
+function mountCusdisForArticle(article) {
+    const appId = (window.PUBLIC_CONFIG && window.PUBLIC_CONFIG.CUSDIS_APP_ID) || '';
+    const thread = document.getElementById('cusdis_thread_article');
+    if (!thread) return;
+    const pageId = `article-${article.id}`;
+    thread.setAttribute('data-page-id', pageId);
+    thread.setAttribute('data-page-url', `/${article.section}/${article.id}`);
+    thread.setAttribute('data-page-title', article.title);
+    if (appId) thread.setAttribute('data-app-id', appId);
+    refreshCusdis(thread);
+}
+
+function refreshCusdis(container) {
+    // If Cusdis script is loaded, use its render API; else rely on auto-render
+    const w = window;
+    try {
+        if (w.CUSDIS && typeof w.CUSDIS.renderTo === 'function') {
+            w.CUSDIS.renderTo(container);
+        } else if (w.renderCusdis) {
+            w.renderCusdis();
+        }
+    } catch (e) {
+        // No-op on failure; widget will attempt auto-initialize
+    }
 }
